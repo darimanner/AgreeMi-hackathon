@@ -70,6 +70,21 @@ frontend/   React SPA
 
 This repo merges two original repositories with full commit history and authorship.
 
+## Coding agents
+
+The repo shares one config for Claude Code, Codex, OpenCode and other coding agents through
+[agents-setup](https://github.com/darimanner/agents-setup): `AGENTS.md` files and `.agents/`
+folders at the root, in `backend/` and in `frontend/`, with rules, the Context7 MCP server and
+a hook that formats edited Python files with ruff. To set up your agent:
+
+```bash
+npx agents-setup install --agent claude-code --scope all   # or codex, opencode
+npx agents-setup approve                                   # review the MCP server and the hook
+```
+
+Generated files stay out of git. Claude Code and Codex pick up changes to the layers at the
+start of the next session; other agents need `npx agents-setup sync`.
+
 ## Running locally
 
 Backend (needs Docker for PostgreSQL):
