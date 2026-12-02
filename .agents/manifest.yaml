@@ -1,0 +1,8 @@
+version: 1
+templates:
+  - name: default
+    source: builtin:default
+    version: 0.1.0
+    files:
+      .agents/skills/agents-setup/SKILL.md: b8dd4e3559e626a16bb1c54eaf61a51a57389101d1e9ff51375aba2774f0dd6b
+      AGENTS.md: 2ac4100c41e50c07ec4e47c6ecca7b33bd4c982c834e82aa2f8417bd491f8694
