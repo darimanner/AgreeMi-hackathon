@@ -18,6 +18,7 @@
 **Live demo: https://willowy-kitsune-1a8665.netlify.app** (free hosting: the backend sleeps when idle, so the
 first request can take about a minute). AI works out of the box on a free model; an analysis takes 1-2 minutes.
 You can also add your own [OpenRouter key](https://openrouter.ai/keys) in Settings on the chats page.
+[Demo Mode](https://willowy-kitsune-1a8665.netlify.app/demo) shows an example chat and analysis without an account; it is read-only.
 Chats with no new messages for 14 days are deleted.
 
 A workspace where developers and clients agree on requirements. Each project is a chat:
@@ -52,6 +53,7 @@ The developer compares two spec versions with `/diff`; the sidebar highlights fi
 - `/summary`: actionable TODO list from the latest analysis
 - Bring your own OpenRouter key: each user can add a key in Settings; the server key is an optional fallback
 - JWT auth with `client` and `developer` roles
+- Demo Mode (`/demo`): a read-only example chat with a document analysis, no account needed
 
 ## Stack
 
