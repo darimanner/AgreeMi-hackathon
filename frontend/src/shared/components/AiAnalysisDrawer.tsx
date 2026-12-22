@@ -1,19 +1,15 @@
 import React from 'react';
 import { Bot, X } from 'lucide-react';
-import { useAppStore } from '../../app/store';
+import type { AiAnalysis } from '../types';
 import { AiAnalysisContent } from './AiAnalysisContent';
 
 interface AiAnalysisDrawerProps {
-  chatId: string;
+  analysis?: AiAnalysis;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export const AiAnalysisDrawer: React.FC<AiAnalysisDrawerProps> = ({ chatId, isOpen, onClose }) => {
-  const chatRooms = useAppStore(s => s.chatRooms);
-  const room = chatRooms.find(r => r.id === chatId);
-  const analysis = room?.aiAnalysis;
-
+export const AiAnalysisDrawer: React.FC<AiAnalysisDrawerProps> = ({ analysis, isOpen, onClose }) => {
   // Prevent body scroll when open
   React.useEffect(() => {
     if (isOpen) {
@@ -51,10 +47,7 @@ export const AiAnalysisDrawer: React.FC<AiAnalysisDrawerProps> = ({ chatId, isOp
 
         {/* Content */}
         <div className="ai-drawer-body">
-          <AiAnalysisContent 
-            analysis={analysis} 
-            isLoading={!analysis && chatRooms.length === 0}
-          />
+          <AiAnalysisContent analysis={analysis} />
         </div>
       </div>
     </div>

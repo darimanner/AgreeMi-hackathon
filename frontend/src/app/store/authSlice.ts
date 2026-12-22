@@ -29,7 +29,8 @@ export const createAuthSlice: AppStoreSlice<AuthSlice> = (set, get) => ({
       isAuthenticated: true,
       accessToken: token,
     });
-    void get().loadChats();
+    // The public demo must not call the backend.
+    if (!window.location.pathname.startsWith('/demo')) void get().loadChats();
   },
 
   login: async (email, password) => {
