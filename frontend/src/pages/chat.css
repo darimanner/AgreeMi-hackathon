@@ -149,6 +149,13 @@
   font-family: 'Courier New', monospace;
 }
 
+.msg-content ul,
+.msg-content ol { padding-left: 2em; }
+
+.msg-content h1 { font-size: 1.25em; }
+.msg-content h2 { font-size: 1.15em; }
+.msg-content h3 { font-size: 1.05em; }
+
 .msg-attachments {
   display: flex;
   flex-wrap: wrap;
@@ -1200,4 +1207,56 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+/* ── Demo mode ─────────────────────────────────────────────────────────────── */
+.demo-controls { display: flex; align-items: center; gap: 8px; }
+.demo-toggle {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+}
+.demo-toggle button {
+  background: transparent;
+  border: none;
+  border-radius: 100px;
+  color: var(--text-400);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.demo-toggle button[aria-pressed='true'] { background: var(--lime-glow); color: var(--lime-400); }
+.demo-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.demo-footer a { color: var(--lime-400); font-weight: 600; }
+.demo-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.invite-link-example { overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .chat-nav--demo { flex-wrap: wrap; }
+}
+
+@media (max-width: 560px) {
+  .chat-nav--demo .chat-nav-right { width: 100%; }
+  .chat-nav--demo .demo-controls { margin-right: auto; }
+  .chat-nav-right .demo-controls .badge { display: inline-flex; }
+  /* The demo controls leave no room for both labelled buttons */
+  .chat-nav--demo .ai-analysis-btn { font-size: 0; gap: 0; width: 36px; justify-content: center; padding: 0; height: 36px; }
 }

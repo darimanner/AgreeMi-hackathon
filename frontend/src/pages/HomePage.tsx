@@ -155,6 +155,9 @@ export const HomePage: React.FC = () => {
               Start for free
               <ArrowRight size={16} />
             </Link>
+            <Link to="/demo" className="btn btn-ghost landing-cta-secondary">
+              Demo Mode
+            </Link>
             <Link to="/login" className="btn btn-ghost landing-cta-secondary">
               Sign in
             </Link>

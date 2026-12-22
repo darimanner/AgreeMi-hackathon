@@ -2,20 +2,16 @@ import React, { useState } from 'react';
 import { Bot, ChevronRight, ChevronLeft, GripVertical } from 'lucide-react';
 import { useAppStore } from '../../app/store';
 import { AiAnalysisContent } from './AiAnalysisContent';
+import type { AiAnalysis } from '../types';
 
 interface AiAnalysisSidebarProps {
-  chatId: string;
+  analysis?: AiAnalysis;
 }
 
-export const AiAnalysisSidebar: React.FC<AiAnalysisSidebarProps> = ({ chatId }) => {
-  const chatRooms = useAppStore(s => s.chatRooms);
+export const AiAnalysisSidebar: React.FC<AiAnalysisSidebarProps> = ({ analysis }) => {
   const isSidebarOpen = useAppStore(s => s.isSidebarOpen);
   const toggleSidebar = useAppStore(s => s.toggleSidebar);
   const [sidebarWidth, setSidebarWidth] = useState(380);
-
-  const room = chatRooms.find(r => r.id === chatId);
-  const analysis = room?.aiAnalysis;
-
 
   const handleResizeStart = (event: React.PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -68,10 +64,7 @@ export const AiAnalysisSidebar: React.FC<AiAnalysisSidebarProps> = ({ chatId }) 
         </div>
         
         <div className="sidebar-body-scroll">
-          <AiAnalysisContent 
-            analysis={analysis} 
-            isLoading={!analysis && chatRooms.length === 0} 
-          />
+          <AiAnalysisContent analysis={analysis} />
         </div>
       </div>
     </aside>

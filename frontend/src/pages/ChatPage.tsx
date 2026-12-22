@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, type ReactNode } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -10,7 +10,7 @@ import {
 import { useAppStore } from '../app/store';
 import { closeChatSocket, connectChatSocket, pingApiServer } from '../shared/api';
 import { getErrorMessage } from '../shared/api';
-import type { Message, Attachment } from '../shared/types';
+import type { Message, Attachment, ChatRoom, User } from '../shared/types';
 import { AiAnalysisDrawer } from '../shared/components/AiAnalysisDrawer';
 import { AiAnalysisSidebar } from '../shared/components/AiAnalysisSidebar';
 import './chat.css';
@@ -35,11 +35,18 @@ function getInitials(role: Message['role'], authorId: string) {
 type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error' | 'closed';
 
 
+export interface DemoProps {
+  room: ChatRoom;
+  user: User;
+  headerSlot: ReactNode;
+  footer: ReactNode;
+}
+
 /* ── Main chat page ──────────────────────────────────────────────────────────── */
-export const ChatPage: React.FC = () => {
+export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
   const { chatId } = useParams<{ chatId: string }>();
 
-  const currentUser  = useAppStore(s => s.currentUser);
+  const storeUser    = useAppStore(s => s.currentUser);
   const chatRooms    = useAppStore(s => s.chatRooms);
   const isAuthenticated = useAppStore(s => s.isAuthenticated);
   const accessToken  = useAppStore(s => s.accessToken);
@@ -56,7 +63,9 @@ export const ChatPage: React.FC = () => {
   const loadChats    = useAppStore(s => s.loadChats);
 
 
-  const room = chatRooms.find(r => r.id === chatId);
+  const room = demo?.room ?? chatRooms.find(r => r.id === chatId);
+  const currentUser = demo?.user ?? storeUser;
+  const isDemo = !!demo;
 
   const [input, setInput] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -71,8 +80,10 @@ export const ChatPage: React.FC = () => {
   const [connection, setConnection] = useState<{ status: ConnectionStatus; rttMs?: number }>({ status: 'idle' });
 
   useEffect(() => {
+    // A demo visitor reads the conversation from the start.
+    if (isDemo) return;
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [room?.messages]);
+  }, [room?.messages, isDemo]);
 
   useEffect(() => {
     if (isAuthenticated && chatId) {
@@ -299,13 +310,13 @@ export const ChatPage: React.FC = () => {
   };
 
   // Command suggestions
-  const COMMANDS = ['/analyze', '/diff', '/summary', '/help'];
+  const COMMANDS = ['/analyze', '/diff', '/summary', '/update'];
   const suggestions = isCommand
     ? COMMANDS.filter(c => c.startsWith(input.toLowerCase()))
     : [];
 
   // Invite modal state
-  const inviteCode = room.inviteCode ?? chatId;
+  const inviteCode = isDemo ? 'your-invite-code' : room.inviteCode ?? chatId;
   const inviteJoinLink = `${window.location.origin}/join/${inviteCode}`;
 
   const handleCopy = () => {
@@ -318,9 +329,9 @@ export const ChatPage: React.FC = () => {
   return (
     <div className="chat-layout">
       {/* Top nav */}
-      <div className="chat-nav glass">
+      <div className={`chat-nav glass ${isDemo ? 'chat-nav--demo' : ''}`}>
         <div className="chat-nav-left">
-          <Link to="/" className="btn btn-ghost chat-back">
+          <Link to="/" className="btn btn-ghost chat-back" aria-label="Back" reloadDocument={isDemo}>
             <ArrowLeft size={15} />
           </Link>
           <div className="chat-nav-room">
@@ -329,13 +340,15 @@ export const ChatPage: React.FC = () => {
           </div>
         </div>
         <div className="chat-nav-right">
-          <span
-            className={`connection-badge connection-badge--${connection.status}`}
-            title={`Realtime server: ${connectionLabel}`}
-          >
-            {isConnectionLive ? <Wifi size={12} /> : <WifiOff size={12} />}
-            {connectionLabel}
-          </span>
+          {demo ? demo.headerSlot : (
+            <span
+              className={`connection-badge connection-badge--${connection.status}`}
+              title={`Realtime server: ${connectionLabel}`}
+            >
+              {isConnectionLive ? <Wifi size={12} /> : <WifiOff size={12} />}
+              {connectionLabel}
+            </span>
+          )}
           {room.aiAnalysis && (
             <span className="badge badge-lime">
               <Zap size={10} />
@@ -389,28 +402,41 @@ export const ChatPage: React.FC = () => {
                 <X size={14} />
               </button>
             </div>
-            <p className="text-sm text-muted invite-modal-desc">
+            {isDemo && (
+              <p className="text-sm text-muted invite-modal-desc">
+                In a real project your client opens the link and joins the chat.
+              </p>
+            )}
+            <p className="text-sm text-muted invite-modal-desc" hidden={isDemo}>
               Share this link — anyone who opens it will be added to this workspace.
             </p>
             <div className="invite-link-row">
-              <input
-                className="invite-link-input"
-                aria-label="Invite link"
-                value={inviteJoinLink}
-                readOnly
-                onFocus={e => e.target.select()}
-              />
-              <button
-                className={`invite-copy-btn ${copied ? 'copied' : ''}`}
-                onClick={handleCopy}
-              >
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
+              {isDemo ? (
+                <span className="invite-link-input invite-link-example">{inviteJoinLink}</span>
+              ) : (
+                <>
+                  <input
+                    className="invite-link-input"
+                    aria-label="Invite link"
+                    value={inviteJoinLink}
+                    readOnly
+                    onFocus={e => e.target.select()}
+                  />
+                  <button
+                    className={`invite-copy-btn ${copied ? 'copied' : ''}`}
+                    onClick={handleCopy}
+                  >
+                    {copied ? <Check size={15} /> : <Copy size={15} />}
+                    {copied ? 'Copied!' : 'Copy'}
+                  </button>
+                </>
+              )}
             </div>
-            <p className="text-xs text-muted invite-link-format">
-              Link format: <code>/join/{inviteCode}</code>
-            </p>
+            {!isDemo && (
+              <p className="text-xs text-muted invite-link-format">
+                Link format: <code>/join/{inviteCode}</code>
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -423,6 +449,7 @@ export const ChatPage: React.FC = () => {
             {room.messages.map((msg, i) => (
               <div
                 key={msg.id}
+                id={`msg-${msg.id}`}
                 className={`msg ${getMsgClass(msg)} animate-fade-up`}
                 style={{ animationDelay: `${Math.min(i * 30, 300)}ms` }}
               >
@@ -503,97 +530,99 @@ export const ChatPage: React.FC = () => {
           </div>
 
           {/* Input area */}
-          <div className="chat-input-area">
-            {/* Command suggestions */}
-            {suggestions.length > 0 && (
-              <div className="cmd-suggestions">
-                {suggestions.map(cmd => (
-                  <button
-                    key={cmd}
-                    className="cmd-suggestion"
-                    onClick={() => setInput(cmd + ' ')}
-                  >
-                    {cmd}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Attachments preview */}
-            {attachments.length > 0 && (
-              <div className="attach-preview">
-                {attachments.map(a => (
-                  <div key={a.id} className="attach-chip">
-                    <Paperclip size={11} />
-                    <span>{a.name}</span>
-                    <button onClick={() => removeAttachment(a.id)}>
-                      <span className="sr-only">Remove attachment</span>
-                      <X size={11} />
+          {demo ? demo.footer : (
+            <div className="chat-input-area">
+              {/* Command suggestions */}
+              {suggestions.length > 0 && (
+                <div className="cmd-suggestions">
+                  {suggestions.map(cmd => (
+                    <button
+                      key={cmd}
+                      className="cmd-suggestion"
+                      onClick={() => setInput(cmd + ' ')}
+                    >
+                      {cmd}
                     </button>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              )}
+
+              {/* Attachments preview */}
+              {attachments.length > 0 && (
+                <div className="attach-preview">
+                  {attachments.map(a => (
+                    <div key={a.id} className="attach-chip">
+                      <Paperclip size={11} />
+                      <span>{a.name}</span>
+                      <button onClick={() => removeAttachment(a.id)}>
+                        <span className="sr-only">Remove attachment</span>
+                        <X size={11} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {sendError && (
+                <div className="chat-send-error">{sendError}</div>
+              )}
+
+              <div className="chat-input-row">
+                <button
+                  className="chat-attach-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Attach file"
+                  aria-label="Attach file"
+                >
+                  <Paperclip size={18} />
+                </button>
+
+                <div className="chat-input-wrap">
+                  <textarea
+                    className="chat-input"
+                    aria-label="Message"
+                    placeholder={isCommand ? 'Type a command…' : 'Message… or type / for commands'}
+                    value={input}
+                    onChange={e => setInput(e.target.value)}
+                    onKeyDown={handleKey}
+                    rows={1}
+                  />
+                </div>
+
+                <button
+                  className={`chat-send ${(!input.trim() && attachments.length === 0) || isCurrentChatStreaming ? 'disabled' : ''}`}
+                  onClick={handleSend}
+                  disabled={(!input.trim() && attachments.length === 0) || isCurrentChatStreaming}
+                  aria-label={isCommand ? 'Run command' : 'Send message'}
+                >
+                  {isCurrentChatStreaming
+                    ? <Loader2 size={17} className="animate-spin" />
+                    : isCommand
+                    ? <Zap size={17} />
+                    : <Send size={17} />
+                  }
+                </button>
               </div>
-            )}
 
-            {sendError && (
-              <div className="chat-send-error">{sendError}</div>
-            )}
-
-            <div className="chat-input-row">
-              <button
-                className="chat-attach-btn"
-                onClick={() => fileInputRef.current?.click()}
-                title="Attach file"
-                aria-label="Attach file"
-              >
-                <Paperclip size={18} />
-              </button>
-
-              <div className="chat-input-wrap">
-                <textarea
-                  className="chat-input"
-                  aria-label="Message"
-                  placeholder={isCommand ? 'Type a command…' : 'Message… or type / for commands'}
-                  value={input}
-                  onChange={e => setInput(e.target.value)}
-                  onKeyDown={handleKey}
-                  rows={1}
-                />
-              </div>
-
-              <button
-                className={`chat-send ${(!input.trim() && attachments.length === 0) || isCurrentChatStreaming ? 'disabled' : ''}`}
-                onClick={handleSend}
-                disabled={(!input.trim() && attachments.length === 0) || isCurrentChatStreaming}
-                aria-label={isCommand ? 'Run command' : 'Send message'}
-              >
-                {isCurrentChatStreaming
-                  ? <Loader2 size={17} className="animate-spin" />
-                  : isCommand
-                  ? <Zap size={17} />
-                  : <Send size={17} />
-                }
-              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                aria-label="Upload attachment"
+                accept=".pdf,.docx,.txt"
+                style={{ display: 'none' }}
+                onChange={handleFile}
+              />
             </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              aria-label="Upload attachment"
-              accept=".pdf,.docx,.txt"
-              style={{ display: 'none' }}
-              onChange={handleFile}
-            />
-          </div>
+          )}
         </div>
 
         {/* AI Sidebar (Desktop) */}
-        <AiAnalysisSidebar chatId={chatId!} />
+        <AiAnalysisSidebar analysis={room.aiAnalysis} />
       </div>
 
       {/* AI Analysis drawer (Mobile) */}
       <AiAnalysisDrawer
-        chatId={chatId!}
+        analysis={room.aiAnalysis}
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />
