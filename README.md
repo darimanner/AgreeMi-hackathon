@@ -51,6 +51,7 @@ The developer compares two spec versions with `/diff`; the sidebar highlights fi
 - `/analyze`: AI review of a document, findings with severity, saved as versions
 - `/diff`: what changed between two analysis versions
 - `/summary`: actionable TODO list from the latest analysis
+- `/update`: short status summary of the recent messages
 - Bring your own OpenRouter key: each user can add a key in Settings; the server key is an optional fallback
 - JWT auth with `client` and `developer` roles
 - Demo Mode (`/demo`): a read-only example chat with a document analysis, no account needed

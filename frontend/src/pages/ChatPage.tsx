@@ -316,7 +316,7 @@ export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
     : [];
 
   // Invite modal state
-  const inviteCode = room.inviteCode ?? chatId;
+  const inviteCode = isDemo ? 'your-invite-code' : room.inviteCode ?? chatId;
   const inviteJoinLink = `${window.location.origin}/join/${inviteCode}`;
 
   const handleCopy = () => {
@@ -372,16 +372,14 @@ export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
             <Bot size={15} />
             {room.aiAnalysis ? 'Analysis' : 'AI'}
           </button>
-          {!demo && (
-            <button
-              className="btn btn-ghost invite-btn"
-              onClick={() => setShowInvite(v => !v)}
-              title="Invite collaborator"
-            >
-              <UserPlus size={15} />
-              Invite
-            </button>
-          )}
+          <button
+            className="btn btn-ghost invite-btn"
+            onClick={() => setShowInvite(v => !v)}
+            title="Invite collaborator"
+          >
+            <UserPlus size={15} />
+            Invite
+          </button>
         </div>
       </div>
 
@@ -404,28 +402,41 @@ export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
                 <X size={14} />
               </button>
             </div>
-            <p className="text-sm text-muted invite-modal-desc">
+            {isDemo && (
+              <p className="text-sm text-muted invite-modal-desc">
+                In a real project your client opens the link and joins the chat.
+              </p>
+            )}
+            <p className="text-sm text-muted invite-modal-desc" hidden={isDemo}>
               Share this link — anyone who opens it will be added to this workspace.
             </p>
             <div className="invite-link-row">
-              <input
-                className="invite-link-input"
-                aria-label="Invite link"
-                value={inviteJoinLink}
-                readOnly
-                onFocus={e => e.target.select()}
-              />
-              <button
-                className={`invite-copy-btn ${copied ? 'copied' : ''}`}
-                onClick={handleCopy}
-              >
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
+              {isDemo ? (
+                <span className="invite-link-input invite-link-example">{inviteJoinLink}</span>
+              ) : (
+                <>
+                  <input
+                    className="invite-link-input"
+                    aria-label="Invite link"
+                    value={inviteJoinLink}
+                    readOnly
+                    onFocus={e => e.target.select()}
+                  />
+                  <button
+                    className={`invite-copy-btn ${copied ? 'copied' : ''}`}
+                    onClick={handleCopy}
+                  >
+                    {copied ? <Check size={15} /> : <Copy size={15} />}
+                    {copied ? 'Copied!' : 'Copy'}
+                  </button>
+                </>
+              )}
             </div>
-            <p className="text-xs text-muted invite-link-format">
-              Link format: <code>/join/{inviteCode}</code>
-            </p>
+            {!isDemo && (
+              <p className="text-xs text-muted invite-link-format">
+                Link format: <code>/join/{inviteCode}</code>
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -438,6 +449,7 @@ export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
             {room.messages.map((msg, i) => (
               <div
                 key={msg.id}
+                id={`msg-${msg.id}`}
                 className={`msg ${getMsgClass(msg)} animate-fade-up`}
                 style={{ animationDelay: `${Math.min(i * 30, 300)}ms` }}
               >

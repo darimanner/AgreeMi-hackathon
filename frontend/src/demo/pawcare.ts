@@ -93,6 +93,15 @@ export const demoMessages: BackendMessage[] = [
     "content": "### Executive Summary (v2)\n**Quality Score: 45/100**\n\n## TODO\n\n- [ ] Extend launch timeline to 10-12 weeks or reduce MVP scope to booking, Stripe deposits, and reminders only.\n- [ ] Define payment capture/refund policy to reconcile the 20% deposit with the 50% late-cancellation fee, including partial charge and refund logic.\n- [ ] Implement database-level locking and a scheduled slot-expiration job for the 10-minute hold to prevent double bookings.\n- [ ] Specify GDPR and health-data controls: consent management, right to erasure, encryption at rest/in transit, access logging, and breach-notification procedures.\n- [ ] Define authentication, authorization, session management, role-based access control, and password reset flows for pet owner, front desk, vet, and clinic admin roles.\n- [ ] Select a real-time technology (WebSockets or SSE), define a latency SLA, and specify offline/fallback behavior for front-desk dashboard updates.\n- [ ] Add virus scanning, file-type validation, signed URL delivery, and access control for 20 MB PDF lab result uploads.\n- [ ] Define a concrete performance metric (e.g., LCP), testing tool, and monitoring requirement for the under-2-seconds-on-4G requirement.",
     "created_at": "2026-11-23T02:17:44.516931Z",
     "attachments": []
+  },
+  {
+    "id": "demo-12",
+    "chat_id": "demo-chat",
+    "author_id": null,
+    "role": "system",
+    "content": "The PawCare booking app requirements advanced to v2, but the AI review score remained flat at 45/100. Olivia added Stripe with a 20% deposit, free cancellation up to 24 hours, visit durations, and an admin role, resolving the earlier cancellation contradiction. However, high-severity blockers remain: the 20% deposit does not cover the 50% late-cancellation fee, slot holds lack concurrency control, and medical data lacks GDPR/security requirements. The team also needs to resolve the unrealistic six-week timeline, with analysis suggesting a 10-12 week launch or reduced MVP scope.",
+    "created_at": "2026-11-23T02:18:44.516931Z",
+    "attachments": []
   }
 ];
 
