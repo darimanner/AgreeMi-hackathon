@@ -310,7 +310,7 @@ export const ChatPage: React.FC<{ demo?: DemoProps }> = ({ demo }) => {
   };
 
   // Command suggestions
-  const COMMANDS = ['/analyze', '/diff', '/summary', '/help'];
+  const COMMANDS = ['/analyze', '/diff', '/summary', '/update'];
   const suggestions = isCommand
     ? COMMANDS.filter(c => c.startsWith(input.toLowerCase()))
     : [];
