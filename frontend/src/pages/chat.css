@@ -149,6 +149,13 @@
   font-family: 'Courier New', monospace;
 }
 
+.msg-content ul,
+.msg-content ol { padding-left: 2em; }
+
+.msg-content h1 { font-size: 1.25em; }
+.msg-content h2 { font-size: 1.15em; }
+.msg-content h3 { font-size: 1.05em; }
+
 .msg-attachments {
   display: flex;
   flex-wrap: wrap;
