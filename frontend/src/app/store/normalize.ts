@@ -83,7 +83,9 @@ export function normalizeMessage(message: BackendMessage): Message {
 
 export function normalizeAnalysis(analysis?: BackendAiAnalysis | null): AiAnalysis | undefined {
   if (!analysis) return undefined;
-  const firstAnalysisLine = analysis.analysis_markdown.split('\n').find(line => stripMarkdown(line));
+  const firstAnalysisLine = analysis.analysis_markdown
+    .split('\n')
+    .find(line => !line.trimStart().startsWith('#') && stripMarkdown(line));
   const summary = truncate(stripMarkdown(firstAnalysisLine ?? analysis.analysis_markdown), 220);
 
   return {
