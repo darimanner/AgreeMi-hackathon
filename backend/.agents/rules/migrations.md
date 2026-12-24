@@ -1,6 +1,6 @@
 ---
 description: Alembic migrations
-paths: ["alembic/**", "src/**/models*.py"]
+paths: ["alembic/**", "src/models/**"]
 ---
 
 - Never edit an applied migration; generate a new one.

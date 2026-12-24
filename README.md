@@ -67,7 +67,7 @@ The developer compares two spec versions with `/diff`; the sidebar highlights fi
 ## Repository layout
 
 ```text
-backend/    FastAPI API, see backend/docs/API.md and backend/CLAUDE.md
+backend/    FastAPI API, see backend/docs/API.md and backend/AGENTS.md
 frontend/   React SPA
 ```
 
