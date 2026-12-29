@@ -19,5 +19,7 @@ services:
         sync: false
       - key: JWT__SECRET
         generateValue: true
+      - key: JWT__EXPIRE_MINUTES
+        value: "1440"
 # AI__API_KEY is left out on purpose: users add their own OpenRouter key in the app.
 # Add it in the dashboard only if the server should pay for users without a key.
